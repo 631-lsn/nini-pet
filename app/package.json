@@ -1,1 +1,9 @@
-{"name":"nini-pet","productName":"小妮妮","version":"1.0.0","main":"main.cjs","type":"module","private":true}
+{
+  "name": "nini-pet",
+  "productName": "小妮妮",
+  "version": "1.0.0",
+  "main": "main.cjs",
+  "type": "module",
+  "private": true,
+  "license": "SEE LICENSE IN ../LICENSE"
+}
