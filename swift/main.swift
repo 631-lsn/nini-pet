@@ -3,10 +3,13 @@ let app=NSApplication.shared
 let test=CommandLine.arguments.contains("--benchmark")
 let prefs=test ? UserDefaults(suiteName:"io.nini.bench.\(getpid())")! : UserDefaults.standard
 let win=NSPanel(contentRect:.zero,styleMask:[.borderless,.nonactivatingPanel],backing:.buffered,defer:false)
-let counts=[6,8,8,4,5,8,6,6,6]
-let labels=["待机","向右跑","向左跑","挥手","跳跃","有点失落","打盹","抱紧玩偶","推眼镜"]
+let counts=[6,8,8,4,5,8,6,6,6,12]
+let labels=["待机","向右跑","向左跑","挥手","跳跃","有点失落","打盹","抱紧玩偶","推眼镜","亲亲抱抱"]
 final class Pet:NSImageView {
  let item=NSStatusBar.system.statusItem(withLength:NSStatusItem.variableLength)
+ var duo = test ? CommandLine.arguments.contains("--duo") : prefs.bool(forKey:"duo")
+ let together:[Double]=[0.74,0.44,0.28,0.24,0.33,0.80,0.38,0.26,0.76,0.36,0.39,0.91]
+ var nextHug=Date().addingTimeInterval(45)
  var frames=[[NSImage]]()
  var row = -1, col=0, scaleIndex=1
  var anim:Timer?, monitor:Timer?, watch:Watch?
@@ -15,20 +18,29 @@ final class Pet:NSImageView {
  var taskUntil=Date(), actionUntil=Date()
  var down=NSPoint.zero, origin=NSPoint.zero
  let queue=DispatchQueue(label:"nini.local",qos:.utility)
- func start(){
-  let atlas=NSImage(contentsOf:Bundle.main.url(forResource:"spritesheet",withExtension:"webp")!)!.cgImage(forProposedRect:nil,context:nil,hints:nil)!
-  precondition(atlas.width==1536 && atlas.height==1872)
-  for (r,n) in counts.enumerated(){
+ func loadFrames(){
+  anim?.invalidate();row = -1
+  frames.removeAll()
+  let w=duo ? 320:192,h=duo ? 232:208
+  let raw=NSImage(contentsOf:Bundle.main.url(forResource:duo ? "duo":"spritesheet",withExtension:"webp")!)!.cgImage(forProposedRect:nil,context:nil,hints:nil)!
+  let full=CGContext(data:nil,width:raw.width,height:raw.height,bitsPerComponent:8,bytesPerRow:0,space:CGColorSpaceCreateDeviceRGB(),bitmapInfo:CGImageAlphaInfo.premultipliedLast.rawValue)!
+  full.draw(raw,in:CGRect(x:0,y:0,width:raw.width,height:raw.height))
+  let atlas=full.makeImage()!
+  precondition(atlas.width==(duo ? 3840:1536) && atlas.height==(duo ? 2320:1872))
+  for (r,n) in counts.prefix(duo ? 10:9).enumerated(){
    frames.append((0..<n).map { i in
-    let part=atlas.cropping(to:CGRect(x:i*192,y:r*208,width:192,height:208))!
+    let part=atlas.cropping(to:CGRect(x:i*w,y:r*h,width:w,height:h))!
     // A cropped CGImage shares its large atlas backing store. Detach it before display.
-    let ctx=CGContext(data:nil,width:192,height:208,bitsPerComponent:8,bytesPerRow:0,space:CGColorSpaceCreateDeviceRGB(),bitmapInfo:CGImageAlphaInfo.premultipliedLast.rawValue)!
-    ctx.draw(part,in:CGRect(x:0,y:0,width:192,height:208))
-    let frame=NSImage(cgImage:ctx.makeImage()!,size:NSSize(width:192,height:208))
+    let ctx=CGContext(data:nil,width:w,height:h,bitsPerComponent:8,bytesPerRow:0,space:CGColorSpaceCreateDeviceRGB(),bitmapInfo:CGImageAlphaInfo.premultipliedLast.rawValue)!
+    ctx.draw(part,in:CGRect(x:0,y:0,width:w,height:h))
+    let frame=NSImage(cgImage:ctx.makeImage()!,size:NSSize(width:w,height:h))
     frame.cacheMode = .never
     return frame
    })
   }
+ }
+ func start(){
+  loadFrames()
   imageScaling = .scaleProportionallyUpOrDown
   let icon=NSImage(contentsOf:Bundle.main.url(forResource:"tray",withExtension:"png")!)!
   icon.size=NSSize(width:19,height:19);item.button?.image=icon;item.button?.toolTip="小妮妮 · Swift"
@@ -37,9 +49,10 @@ final class Pet:NSImageView {
   win.orderFrontRegardless()
   if test,let path=ProcessInfo.processInfo.environment["NINI_TEST_ROOT"],path.hasPrefix(NSTemporaryDirectory()) {connect(URL(fileURLWithPath:path))}
   else if !test && prefs.bool(forKey:"linked"){connect(nil)}
-  buildMenu();play(3,1.4)
+  buildMenu();if duo{hug()}else{play(3,1.4)}
   Timer.scheduledTimer(withTimeInterval:2,repeats:true){_ in
    self.sleeping=CGEventSource.secondsSinceLastEventType(.combinedSessionState,eventType:CGEventType(rawValue:UInt32.max)!)>=90 || Date().timeIntervalSince1970.truncatingRemainder(dividingBy:60)<4.8
+   if self.duo && !self.sleeping && self.task==0 && self.gesture==0 && self.direction==0 && win.isVisible && Date()>=self.nextHug { self.hug() }
    self.update()
   }
   NotificationCenter.default.addObserver(self,selector:#selector(recover),name:NSApplication.didChangeScreenParametersNotification,object:nil)
@@ -48,7 +61,7 @@ final class Pet:NSImageView {
  @objc func recover(){direction=0;win.ignoresMouseEvents=false;resize(false);update()}
  func resize(_ reset:Bool){
   let k:CGFloat=[0.55,0.75,1][scaleIndex]
-  let w=(192*k).rounded(),h=(208*k).rounded()
+  let w=((duo ? 320:192)*k).rounded(),h=((duo ? 232:208)*k).rounded()
   guard let f=NSScreen.screens.first?.visibleFrame else{return}
   var p=NSPoint(x:f.maxX-w-36,y:f.minY+24)
   if !reset,let saved=prefs.string(forKey:"pos"){p=NSPointFromString(saved)}
@@ -64,6 +77,8 @@ final class Pet:NSImageView {
    entry.target=self;entry.tag=tag;entry.state=on ? .on : .off
   }
   m.addItem(withTitle:"小妮妮 · "+(watch==nil ? "离线陪伴" : linked ? "已找到任务日志":"等待任务日志"),action:nil,keyEquivalent:"")
+  add("双人模式",11,m,duo)
+  if duo {add("亲亲抱抱",9,m)}
   add("联动 Antigravity",10,m,watch != nil)
   m.addItem(.separator())
   let poses=NSMenu(),sizes=NSMenu()
@@ -77,6 +92,12 @@ final class Pet:NSImageView {
  }
  @objc func handle(_ entry:NSMenuItem){
   switch entry.tag {
+  case 9:win.orderFrontRegardless();hug()
+  case 11:
+   duo.toggle()
+   if !test {prefs.set(duo,forKey:"duo")}
+   gesture=0;direction=0;loadFrames();resize(false);win.orderFrontRegardless()
+   if duo && task==0{hug()}else{update()}
   case 10:
    if watch==nil {
     let a=NSAlert();a.messageText="允许小妮妮读取 Antigravity 新增的任务记录？"
@@ -109,10 +130,16 @@ final class Pet:NSImageView {
     guard self.watch===w else{return}
     if found != self.linked {self.linked=found;self.buildMenu()}
     if let r=r{
+     if self.gesture==9 {self.gesture=0}
      self.task=r;self.taskUntil=Date().addingTimeInterval([4,5].contains(r) ? 2.6 : 45);self.update()
     }
    }
   }
+ }
+ func hug(){
+  nextHug=Date().addingTimeInterval(Double.random(in:65...110))
+  row = -1
+  play(9,together.reduce(0,+)-0.02)
  }
  func play(_ r:Int,_ seconds:Double){
   gesture=r;actionUntil=Date().addingTimeInterval(seconds);update()
@@ -129,9 +156,12 @@ final class Pet:NSImageView {
  func tick(){
   image=frames[row][col]
   if test {print(row,col,ProcessInfo.processInfo.systemUptime);fflush(stdout)}
-  var dt=1.0/[4.5,6,6,4,5.8,3,2,6,4][row]
-  if row==0{dt=[2.1,0.09,0.11,0.175,0.2,0.5][col]}
+  var dt=1.0/[4.5,6,6,4,5.8,3,2,6,4,2][row]
+  if row==9{dt=together[col]}
+  if duo && row==0{dt=[1.5,0.7,0.9,0.55,0.65,1.2][col]}
+  if !duo && row==0{dt=[2.1,0.09,0.11,0.175,0.2,0.5][col]}
   if row==6{dt=[0.5,0.45,0.5,0.4,1.4,0.45][col]}
+  if row==9 && col==11 {return}
   col=(col+1)%counts[row]
   anim=Timer(timeInterval:dt,repeats:false){_ in self.tick()}
   RunLoop.main.add(anim!,forMode:.common)

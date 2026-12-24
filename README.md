@@ -6,27 +6,37 @@
 
 ![小妮妮的九组动作](preview.gif)
 
-**[下载 Swift 一键安装器](https://github.com/631-lsn/nini-pet/releases/download/v1.1.0/Nini-Swift-Install.zip)**　·　[直接下载 Swift 应用](https://github.com/631-lsn/nini-pet/releases/download/v1.1.0/Nini-Swift-Mac.zip)　·　[保留的 Electron 版](https://github.com/631-lsn/nini-pet/releases/tag/v1.0.0)　·　[Codex 图集](https://github.com/631-lsn/nini-pet/releases/download/v1.0.0/Nini-Codex.zip)
+**[下载 Swift 一键安装器](https://github.com/631-lsn/nini-pet/releases/download/v1.2.0/Nini-Swift-Install.zip)**　·　[直接下载 Swift 应用](https://github.com/631-lsn/nini-pet/releases/download/v1.2.0/Nini-Swift-Mac.zip)　·　[保留的 Electron 版](https://github.com/631-lsn/nini-pet/releases/tag/v1.0.0)　·　[Codex 图集](https://github.com/631-lsn/nini-pet/releases/download/v1.0.0/Nini-Codex.zip)
+
+## 一起玩 · Swift 1.2
+
+![小妮妮双人模式](duo/preview.gif)
+
+默认显示单人。右键角色或点菜单栏头像，勾选 **双人模式**，再次点击即可切回。下次打开会记住选择。切入双人时两人会相视、拥抱、亲脸颊、比耶。双人菜单中选择 **亲亲抱抱** 可随时重播，空闲时也会偶尔出现。
+
+单击仍是挥手或跳跃，拖动时两人一起跑，等你时相互依靠着打盹。两种模式共用位置、大小和联动开关。
+
+从 Swift 1.1.0 升级时，请先在菜单栏退出旧版，再运行新版安装器。安装器会把原应用备份到个人应用程序目录中的 Nini-Backup 文件夹，偏好设置保持不变。[旧版下载](https://github.com/631-lsn/nini-pet/releases/tag/v1.1.0)
 
 ## 选择版本
 
 | 版本 | 适合谁 | 安装方式 |
 | --- | --- | --- |
-| **Swift 1.1.0** | 希望减少内存占用的 Mac 用户 | [一键安装器](https://github.com/631-lsn/nini-pet/releases/download/v1.1.0/Nini-Swift-Install.zip) · Apple 芯片与 Intel 通用 |
+| **Swift 1.2.0** | 希望减少内存占用的 Mac 用户 | [一键安装器](https://github.com/631-lsn/nini-pet/releases/download/v1.2.0/Nini-Swift-Install.zip) · Apple 芯片与 Intel 通用 |
 | Electron 1.0.0 | 想继续使用旧版的用户 | [一键安装器](https://github.com/631-lsn/nini-pet/releases/download/v1.0.0/Nini-Install.zip) · 自动识别芯片 |
 | Codex 图集 | 已有 Codex 桌宠功能的用户 | [下载图集](https://github.com/631-lsn/nini-pet/releases/download/v1.0.0/Nini-Codex.zip) · 仅角色配置与动画 |
 
-两款 Mac 应用均可独立运行，无需安装 Node.js 或 Codex。Swift 应用压缩包约 2.1 MiB，Apple M5 短测待机内存约 30 MiB。[查看测试条件与两版对比](docs/Performance.md)
+两款 Mac 应用均可独立运行，无需安装 Node.js 或 Codex。Swift 应用压缩包约 4.8 MiB，原单人版 Apple M5 短测待机内存约 30 MiB。[查看测试条件与两版对比](docs/Performance.md)
 
 ## Mac 推荐使用 Swift 版
 
-支持 macOS 13 及以上，Apple 芯片和 Intel 共用一份通用安装包。解压安装器后双击 **Install-Swift.command**。它会下载约 2.1 MiB 的应用、核对 SHA-256 和签名，安装到 `~/Applications/小妮妮 Swift.app` 并打开。无需 Node.js、Codex、管理员权限或密钥。也可以直接解压应用并拖入应用程序文件夹。
+支持 macOS 13 及以上，Apple 芯片和 Intel 共用一份通用安装包。解压安装器后双击 **Install-Swift.command**。它会下载约 4.8 MiB 的应用、核对 SHA-256 和签名，安装到 `~/Applications/小妮妮 Swift.app` 并打开。无需 Node.js、Codex、管理员权限或密钥。也可以直接解压应用并拖入应用程序文件夹。
 
-Swift 和 Electron 使用独立的应用名称和偏好设置，可以同时保留。若桌面出现两个角色，请从菜单栏退出其中一个。两版都只做了本地签名，未经 Apple 公证。请先核对[校验值](https://github.com/631-lsn/nini-pet/releases/download/v1.1.0/SHA256SUMS.txt)，仅在信任来源时按 [Apple 提示](https://support.apple.com/102445)确认打开。
+Swift 和 Electron 使用独立的应用名称和偏好设置，可以同时保留。若桌面出现两个角色，请从菜单栏退出其中一个。两版都只做了本地签名，未经 Apple 公证。请先核对[校验值](https://github.com/631-lsn/nini-pet/releases/download/v1.2.0/SHA256SUMS.txt)，仅在信任来源时按 [Apple 提示](https://support.apple.com/102445)确认打开。
 
 ### 发给 Antigravity 的安装指令
 
-> 请按 https://github.com/631-lsn/nini-pet 的 README 安装小妮妮 Swift 原生版 v1.1.0。下载 https://raw.githubusercontent.com/631-lsn/nini-pet/v1.1.0/Install-Swift.command 到临时目录，检查后用 /bin/bash 执行。验证应用启动，保留已有 Electron 版和系统安全设置，告诉我如何手动开启联动。
+> 请按 https://github.com/631-lsn/nini-pet 的 README 安装小妮妮 Swift 原生版 v1.2.0。下载 https://raw.githubusercontent.com/631-lsn/nini-pet/v1.2.0/Install-Swift.command 到临时目录，检查后用 /bin/bash 执行。验证应用启动，保留已有 Electron 版和系统安全设置，告诉我如何手动开启联动。
 
 ### 使用
 
